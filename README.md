@@ -1,6 +1,13 @@
+> [!IMPORTANT]
+> **RyoDesk** is a modified fork of [Peteroooooooo/remote-control](https://github.com/Peteroooooooo/remote-control) by Peteroooooooo, licensed under **GNU AGPL-3.0** (see [LICENSE](LICENSE) and [NOTICE](NOTICE)).
+> RyoDesk changes: rebranded name/labels and launcher icon, neutral + single-accent palette, and a Material You Android shell (3-tab bottom navigation, pill "Hubungkan" button, floating status pill).
+> Core remote-desktop capability is upstream work and unchanged; feature claims follow the upstream documentation below. This is not an official upstream release.
+>
+> **RyoDesk** adalah fork modifikasi dari remote-control; sumber dan atribusi lengkap ada di [NOTICE](NOTICE).
+
 <div align="center">
-  <img src="apps/remote-control/assets/icon.svg" width="84" alt="Remote Control" />
-  <h1>Remote Control</h1>
+  <img src="apps/remote-control/assets/icon.svg" width="84" alt="RyoDesk" />
+  <h1>RyoDesk</h1>
   <p><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
   <p>
     <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20macOS%2013%2B%20(Beta)%20%7C%20Linux%20(Beta)%20%7C%20Android%2010%2B%20%7C%20iOS%2016%2B%20(Beta)-475569?style=flat-square" alt="Platform" />

@@ -51,8 +51,7 @@ val appVersionCode = appVersionName.substringBefore('+').let { v ->
 // order; the PC updater reads the same files). RC_UPDATE_URL overrides it for local tests.
 val updateManifestUrls = System.getenv("RC_UPDATE_URL")?.trim()?.takeIf { it.isNotEmpty() }
     ?: listOf(
-        "https://cnb.cool/peteroooooooo/remote-control/-/releases/download/latest/latest.json",
-        "https://github.com/Peteroooooooo/remote-control/releases/latest/download/latest.json",
+        "https://github.com/RyuVault/RyoDesk/releases/latest/download/latest.json",
     ).joinToString(",")
 
 android {
@@ -64,7 +63,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.rc.android"
+        applicationId = "com.ryodesk.android"
         minSdk = 29
         targetSdk = 35
         versionCode = appVersionCode

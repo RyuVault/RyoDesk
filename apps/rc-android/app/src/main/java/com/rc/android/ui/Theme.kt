@@ -1,11 +1,15 @@
 package com.rc.android.ui
 
+import android.os.Build
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -17,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -347,19 +353,85 @@ private fun RcColorPalette.withGlassTranslucency(translucency: Int): RcColorPale
     }
 }
 
+/**
+ * Android 12+ Material You: map the wallpaper-derived dynamic scheme onto the RcColorPalette roles.
+ * Neutral tonal surfaces come from the scheme, the single accent is `primary`, and cards keep the
+ * frosted alpha so the existing glass backdrop still reads. Returns null below API 31.
+ */
+@Composable
+private fun rememberDynamicColorScheme(darkTheme: Boolean, enabled: Boolean): ColorScheme? {
+    if (!enabled) return null
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+    val context = LocalContext.current
+    return remember(context, darkTheme) {
+        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    }
+}
+
+private fun RcColorPalette.withMaterialYou(scheme: ColorScheme, dark: Boolean): RcColorPalette = copy(
+    bg = scheme.background,
+    bgGrouped = scheme.surfaceContainer.copy(alpha = if (dark) 0.86f else 0.95f),
+    bgGroupedMuted = scheme.surfaceContainerLow.copy(alpha = if (dark) 0.55f else 0.72f),
+    bgCard = scheme.surfaceContainerHigh,
+    bgField = scheme.onSurface.copy(alpha = if (dark) 0.10f else 0.07f),
+    separator = scheme.outlineVariant,
+    label = scheme.onSurface,
+    label2 = scheme.onSurfaceVariant,
+    label3 = scheme.onSurfaceVariant.copy(alpha = 0.62f),
+    accent = scheme.primary,
+    onPrimary = scheme.onPrimary,
+    primaryTop = scheme.primary,
+    primaryBottom = lerp(scheme.primaryContainer, scheme.primary, 0.55f),
+    accentTint = scheme.primary.copy(alpha = 0.14f),
+    red = scheme.error,
+    redText = scheme.error,
+    redTint = scheme.error.copy(alpha = 0.16f),
+    rimHi = scheme.onSurface.copy(alpha = if (dark) 0.14f else 0.70f),
+    rimMid = scheme.onSurface.copy(alpha = if (dark) 0.05f else 0.10f),
+    rimLo = scheme.onSurface.copy(alpha = if (dark) 0.10f else 0.42f),
+    navBtnBg = scheme.surfaceContainerHigh.copy(alpha = if (dark) 0.78f else 0.88f),
+    navStuck = scheme.surfaceContainer.copy(alpha = if (dark) 0.84f else 0.90f),
+    iconTileTop = scheme.primaryContainer,
+    iconTileBottom = lerp(scheme.primaryContainer, scheme.surfaceContainerHigh, 0.45f),
+    iconTileOff = scheme.surfaceContainerHighest,
+    iconTileRim = scheme.outlineVariant,
+    iconTileRing = scheme.outlineVariant.copy(alpha = 0.60f),
+    trustBg = scheme.primary,
+    trustFg = scheme.onPrimary,
+    trustCut = scheme.surface,
+    dockBg = scheme.surfaceContainerHigh.copy(alpha = if (dark) 0.84f else 0.90f),
+    dockBorder = scheme.outlineVariant.copy(alpha = 0.70f),
+    dockSpecularTop = scheme.onSurface.copy(alpha = 0.28f),
+    dockSep = scheme.outlineVariant.copy(alpha = 0.60f),
+    dockDot = scheme.onSurface,
+    segTrack = scheme.surfaceContainerHighest.copy(alpha = if (dark) 0.72f else 0.78f),
+    segThumb = if (dark) scheme.surfaceContainerHighest else scheme.surfaceContainerLowest,
+    segThumbBorder = scheme.outlineVariant.copy(alpha = 0.70f),
+    segThumbShadow = if (dark) Color(0x66000000) else Color(0x33000000),
+    chipBorder = scheme.outlineVariant.copy(alpha = 0.70f),
+    sheetBg = scheme.surfaceContainerLow.copy(alpha = 0.97f),
+    sheetBorder = scheme.outlineVariant.copy(alpha = 0.70f),
+    sheetBackdrop = scheme.scrim.copy(alpha = 0.42f),
+    popBg = scheme.surfaceContainerHigh.copy(alpha = 0.97f),
+    popBorder = scheme.outlineVariant.copy(alpha = 0.70f),
+)
+
 @Composable
 fun RcTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     glassTranslucency: Int = DEFAULT_GLASS_TRANSLUCENCY,
     strings: RcStrings = ZhRcStrings,
+    dynamicColor: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val clampedTranslucency = glassTranslucency.coerceIn(0, 100)
     val basePalette = if (darkTheme) DarkRcPalette else LightRcPalette
-    val palette = remember(basePalette, clampedTranslucency) {
-        basePalette.withGlassTranslucency(clampedTranslucency)
+    val dynamicScheme = rememberDynamicColorScheme(darkTheme, dynamicColor)
+    val palette = remember(basePalette, clampedTranslucency, dynamicScheme) {
+        val tinted = if (dynamicScheme != null) basePalette.withMaterialYou(dynamicScheme, darkTheme) else basePalette
+        tinted.withGlassTranslucency(clampedTranslucency)
     }
-    val colorScheme = if (darkTheme) {
+    val staticScheme = if (darkTheme) {
         darkColorScheme(
             primary = palette.accent,
             onPrimary = palette.onPrimary,
@@ -385,6 +457,23 @@ fun RcTheme(
             outline = palette.separator,
             error = palette.red,
         )
+    }
+    val colorScheme = if (dynamicScheme != null) {
+        dynamicScheme.copy(
+            primary = palette.accent,
+            onPrimary = palette.onPrimary,
+            background = palette.bg,
+            onBackground = palette.label,
+            surface = palette.bgGrouped,
+            onSurface = palette.label,
+            surfaceVariant = palette.bgCard,
+            onSurfaceVariant = palette.label2,
+            outline = palette.separator,
+            outlineVariant = palette.separator,
+            error = palette.red,
+        )
+    } else {
+        staticScheme
     }
 
     CompositionLocalProvider(

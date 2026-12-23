@@ -122,6 +122,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -151,6 +152,8 @@ fun DevicesScreen(
     onRenameDevice: (DeviceItem, String) -> Unit,
     onRetryDevice: (DeviceItem) -> Unit,
     onOpenSettings: () -> Unit,
+    bottomContentInset: Dp = 0.dp,
+    onOverlayOpenChange: (Boolean) -> Unit = {},
 ) {
     val c = RcThemeColors.current
     val s = RcL10n.current
@@ -193,6 +196,11 @@ fun DevicesScreen(
             onClearPasteFeedback()
             addSheetOpen = true
         }
+    }
+
+    // RyoDesk shell: hide the bottom bar and status pill while a sheet overlays the list.
+    LaunchedEffect(addSheetOpen, textPeer) {
+        onOverlayOpenChange(addSheetOpen || textPeer != null)
     }
 
     val topBarStuck by remember {
@@ -263,7 +271,7 @@ fun DevicesScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "Remote Control",
+                            text = "RyoDesk",
                             color = c.label,
                             fontSize = 21.sp,
                             fontWeight = FontWeight.Bold,
@@ -423,7 +431,7 @@ fun DevicesScreen(
                             start = hPad,
                             end = hPad,
                             top = 8.dp,
-                            bottom = 42.dp,
+                            bottom = 42.dp + bottomContentInset,
                         ),
                     ) {
                         val hasFileDelivery = incomingTexts.isNotEmpty() || recentFile != null || devices.any { d ->
@@ -441,7 +449,7 @@ fun DevicesScreen(
                         if (state.initError != null) {
                             item(key = "init_error") {
                                 LiquidGlassGroup(
-                                    cornerRadius = 18.dp,
+                                    cornerRadius = 28.dp,
                                     modifier = Modifier.padding(bottom = 22.dp),
                                 ) {
                                     Text(
@@ -1072,7 +1080,7 @@ private fun LazyListScope.deviceGroupItems(
                     key(device.id) {
                         LiquidGlassGroup(
                             muted = isOfflineSection,
-                            cornerRadius = 20.dp,
+                            cornerRadius = 28.dp,
                             modifier = Modifier.weight(1f),
                         ) {
                             DeviceRow(
@@ -1112,7 +1120,7 @@ private fun LazyListScope.deviceGroupItems(
             ) {
                 DeviceSectionHeader(title = title, count = devices.size)
                 // Narrow screen: iOS Inset Grouped frosted glass card (single shared gradient border)
-                LiquidGlassGroup(muted = isOfflineSection, cornerRadius = 22.dp) {
+                LiquidGlassGroup(muted = isOfflineSection, cornerRadius = 28.dp) {
                     devices.forEachIndexed { idx, device ->
                         key(device.id) {
                             DeviceRow(
@@ -1389,6 +1397,14 @@ private fun DeviceRow(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
+                    if (device.isOnline) {
+                        RowPillButton(
+                            label = "Hubungkan",
+                            fg = c.onPrimary,
+                            bgBrush = Brush.verticalGradient(listOf(c.primaryTop, c.primaryBottom)),
+                            onClick = onSelect,
+                        )
+                    }
                     if (!device.remembered && device.isOnline) {
                         RowPillButton(
                             label = s.btnRemember,

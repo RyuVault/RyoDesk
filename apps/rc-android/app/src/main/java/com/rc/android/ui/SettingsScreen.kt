@@ -93,6 +93,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -170,6 +171,7 @@ fun SettingsScreen(
     onRetryUpdate: () -> Unit,
     onInstall: () -> Unit,
     onOpenReleaseNotes: () -> Unit = {},
+    bottomContentInset: Dp = 0.dp,
     onBack: () -> Unit,
 ) {
     val s = RcL10n.current
@@ -206,7 +208,7 @@ fun SettingsScreen(
                         .fillMaxSize()
                         .widthIn(max = maxContentW)
                         .verticalScroll(scrollState)
-                        .padding(start = hPad, end = hPad, top = 8.dp, bottom = 42.dp),
+                        .padding(start = hPad, end = hPad, top = 8.dp, bottom = 42.dp + bottomContentInset),
                     verticalArrangement = Arrangement.spacedBy(18.dp),
                 ) {
                     SettingsSection(s.secThisDevice) {
@@ -1914,7 +1916,7 @@ private fun AboutRow(
     }
 
     SettingsRow(
-        title = "Remote Control",
+        title = "RyoDesk",
         subtitle = subtitle,
         subtitleColor = if (phase is UpdatePhase.Failed) c.redText else c.label2,
         onClick = onOpenReleaseNotes,

@@ -1,0 +1,43 @@
+RyoDesk
+=======
+
+RyoDesk is a modified fork of:
+
+    remote-control
+    Copyright (c) Peteroooooooo
+    https://github.com/Peteroooooooo/remote-control
+
+Upstream source revision this fork is based on:
+    6c77fdc885e485d2eaceca519cbf84e069a88edc (branch main)
+
+License: GNU Affero General Public License v3.0 (AGPL-3.0).
+The full license text is kept verbatim in LICENSE. RyoDesk is distributed
+under the same license; any modified version must also be offered under
+AGPL-3.0 with source available.
+
+Modifications made for RyoDesk (2026-12-23), all in apps/rc-android unless noted:
+  - App name / labels: "Remote Control" -> "RyoDesk" (Android app_name, debug
+    "RyoDesk Dev", Devices/Settings titles, clipboard labels, update strings).
+  - New app id and archive name: com.ryodesk.android / ryodesk (namespace
+    com.rc.android unchanged); AndroidManifest theme renamed Theme.RyoDesk.
+  - Launcher icon: new vector drawable ic_launcher_foreground.xml and neutral
+    launcher background ic_launcher_background.xml.
+  - Palette: neutral surfaces on Android themes (values/themes.xml,
+    values-night/themes.xml); RcTheme now optionally derives the palette from
+    the Android 12+ wallpaper dynamic color scheme (withMaterialYou), keeping
+    the neutral single-accent roles and the existing glass alpha behaviour.
+  - New Material You shell (ui/RyoDeskShell.kt + wiring in MainActivity.kt):
+    floating 3-tab bottom navigation (Perangkat / Sesi / Pengaturan), status
+    pill with StatusDot, Material3 empty state for the Sesi tab, "Hubungkan"
+    pill button on online device rows, larger 28dp card corners in
+    DevicesScreen; bottom content inset so lists clear the bar. The existing
+    fullscreen toolbar and virtual gamepad overlays were already
+    semi-transparent upstream and are untouched.
+  - SettingsScreen/DevicesScreen: optional bottomContentInset parameter
+    (default 0dp) and overlay callback; settings title shows "RyoDesk".
+  - Update manifest URL now points to RyuVault/RyoDesk releases.
+  - README header h1 renamed and fork notice prepended.
+  - .github/workflows/ryodesk-android.yml added to build a debug APK.
+
+Upstream code outside these points is unmodified. No upstream feature was
+removed, exaggerated, or rebranded as original RyoDesk work.

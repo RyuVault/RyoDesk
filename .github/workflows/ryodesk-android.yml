@@ -1,0 +1,65 @@
+name: RyoDesk Android Debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ryodesk]
+    paths:
+      - 'apps/rc-android/**'
+      - '.github/workflows/ryodesk-android.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  android-debug:
+    runs-on: ubuntu-latest
+    env:
+      NDK_VERSION: 27.2.12479018
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ryodesk-android
+
+      - name: Install Android NDK and cargo-ndk
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          cargo install cargo-ndk --locked --version 4.1.2
+
+      - name: Build librc_android.so
+        run: |
+          JNI=apps/rc-android/app/src/main/jniLibs
+          cargo ndk -t arm64-v8a -P 29 -o "$JNI" build --profile android-dist --locked -p rc-android
+          find "$JNI/arm64-v8a" -type f ! -name librc_android.so -delete
+          ls -l "$JNI/arm64-v8a"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Build RyoDesk debug APK
+        env:
+          RC_BUILD_VERSION: "0.1.0-ryodesk"
+        run: |
+          gradle --no-daemon -p apps/rc-android :app:assembleDebug
+          mkdir -p dist
+          cp "$(find apps/rc-android/app/build/outputs/apk/debug -name '*.apk' | head -n 1)" dist/ryodesk-android-debug.apk
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ryodesk-android-debug
+          path: dist/ryodesk-android-debug.apk
+          if-no-files-found: error

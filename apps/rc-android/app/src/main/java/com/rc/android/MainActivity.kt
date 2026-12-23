@@ -101,6 +101,11 @@ import com.rc.android.update.ReleaseNotesPayload
 import com.rc.android.update.ReleaseNotesStore
 import com.rc.android.ui.RcTheme
 import com.rc.android.ui.RcThemeColors
+import com.rc.android.ui.RyoDesk
+import com.rc.android.ui.RyoDeskBottomBar
+import com.rc.android.ui.RyoDeskSessionEmptyPage
+import com.rc.android.ui.RyoDeskStatusPill
+import com.rc.android.ui.RyoDeskTab
 import com.rc.android.ui.LocalFeedbackPrefs
 import com.rc.android.ui.SettingsScreen
 import com.rc.android.ui.liquidPress
@@ -156,6 +161,8 @@ class MainActivity : ComponentActivity() {
             val updater = remember { vm.updater(this@MainActivity) }
             val updatePhase by updater.phase.collectAsState()
             var settingsOpen by remember { mutableStateOf(false) }
+            var sessionTabOpen by remember { mutableStateOf(false) }
+            var devicesOverlayOpen by remember { mutableStateOf(false) }
             var qrScannerOpen by remember { mutableStateOf(false) }
             var pendingRoom by remember { mutableStateOf<com.rc.android.model.EasyTierRoom?>(null) }
             var openAddSheetTrigger by remember { mutableIntStateOf(0) }
@@ -345,6 +352,10 @@ class MainActivity : ComponentActivity() {
                 settingsOpen = false
             }
 
+            BackHandler(enabled = sessionTabOpen && !settingsOpen && state.layer == AppLayer.Devices) {
+                sessionTabOpen = false
+            }
+
             BackHandler(enabled = state.createDisplayOpen) {
                 vm.dismissCreateVirtualDisplay()
             }
@@ -390,9 +401,13 @@ class MainActivity : ComponentActivity() {
                                 val devicesAnimationsActive =
                                     !(settingsTransition.currentState && settingsTransition.targetState) &&
                                         !(qrTransition.currentState && qrTransition.targetState)
+                                val devices by vm.devices.collectAsState()
                                 DevicesScreen(
                                     state = state,
-                                    onOpenSettings = { settingsOpen = true },
+                                    onOpenSettings = {
+                                        sessionTabOpen = false
+                                        settingsOpen = true
+                                    },
                                     onRefreshScan = { vm.triggerScan(this@MainActivity) },
                                     onToggleOrientation = { toggleOrientation() },
                                     onPasteCode = { vm.pasteCode(it) },
@@ -414,7 +429,18 @@ class MainActivity : ComponentActivity() {
                                         vm.retryDevice(it.id)
                                         vm.showToast(strings.toastRechecking)
                                     },
+                                    bottomContentInset = RyoDesk.bottomBarInset,
+                                    onOverlayOpenChange = { devicesOverlayOpen = it },
                                 )
+                                AnimatedVisibility(
+                                    visible = sessionTabOpen && !settingsOpen,
+                                    enter = fadeIn(tween(170)),
+                                    exit = fadeOut(tween(130)),
+                                ) {
+                                    RyoDeskSessionEmptyPage(
+                                        onOpenDevices = { sessionTabOpen = false },
+                                    )
+                                }
                                 settingsTransition.AnimatedVisibility(
                                     visible = { it },
                                     enter = fadeIn(tween(180)) + slideInHorizontally(tween(240)) { it / 3 },
@@ -462,7 +488,72 @@ class MainActivity : ComponentActivity() {
                                                 isEn = strings.isEn,
                                             )
                                         },
+                                        bottomContentInset = RyoDesk.bottomBarInset,
                                         onBack = { settingsOpen = false },
+                                    )
+                                }
+                                if (!settingsOpen && !sessionTabOpen && !devicesOverlayOpen && !qrScannerOpen) {
+                                    val onlineCount = devices.count { it.isOnline }
+                                    val pillText: String
+                                    val pillColor: Color
+                                    val pillBreathing: Boolean
+                                    when {
+                                        state.initError != null -> {
+                                            pillText = "Gagal memuat perangkat"
+                                            pillColor = c.redText
+                                            pillBreathing = false
+                                        }
+                                        onlineCount > 0 -> {
+                                            pillText = "$onlineCount perangkat online"
+                                            pillColor = c.green
+                                            pillBreathing = false
+                                        }
+                                        devices.isEmpty() -> {
+                                            pillText = "Mencari perangkat…"
+                                            pillColor = c.warn
+                                            pillBreathing = true
+                                        }
+                                        else -> {
+                                            pillText = "Belum ada perangkat online"
+                                            pillColor = c.label2
+                                            pillBreathing = false
+                                        }
+                                    }
+                                    RyoDeskStatusPill(
+                                        text = pillText,
+                                        dotColor = pillColor,
+                                        breathing = pillBreathing,
+                                        modifier = Modifier
+                                            .align(Alignment.BottomCenter)
+                                            .navigationBarsPadding()
+                                            .padding(bottom = 108.dp),
+                                    )
+                                }
+                                if (!devicesOverlayOpen && !qrScannerOpen) {
+                                    val selectedTab = when {
+                                        settingsOpen -> RyoDeskTab.Pengaturan
+                                        sessionTabOpen -> RyoDeskTab.Sesi
+                                        else -> RyoDeskTab.Perangkat
+                                    }
+                                    RyoDeskBottomBar(
+                                        selected = selectedTab,
+                                        onSelect = { tab ->
+                                            when (tab) {
+                                                RyoDeskTab.Perangkat -> {
+                                                    settingsOpen = false
+                                                    sessionTabOpen = false
+                                                }
+                                                RyoDeskTab.Sesi -> {
+                                                    settingsOpen = false
+                                                    sessionTabOpen = true
+                                                }
+                                                RyoDeskTab.Pengaturan -> {
+                                                    sessionTabOpen = false
+                                                    settingsOpen = true
+                                                }
+                                            }
+                                        },
+                                        modifier = Modifier.align(Alignment.BottomCenter),
                                     )
                                 }
                                 qrTransition.AnimatedVisibility(
@@ -766,7 +857,7 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .navigationBarsPadding()
-                            .padding(bottom = 26.dp),
+                            .padding(bottom = if (state.layer == AppLayer.Devices) 152.dp else 26.dp),
                     ) {
                         FloatingGlass(
                             cornerRadius = 999.dp,
