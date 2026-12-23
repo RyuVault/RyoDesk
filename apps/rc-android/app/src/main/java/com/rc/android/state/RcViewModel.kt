@@ -1368,7 +1368,7 @@ class RcViewModel : ViewModel(), NativeCallback {
             } catch (e: Exception) {
                 prefs.edit().putBoolean("et_enabled", false).apply()
                 val exists = EasyTierPluginInstaller.installed(ctx.filesDir)
-                val msg = if (_ui.value.appLanguage == com.rc.android.model.AppLanguage.En)
+                val msg = if (_ui.value.appLanguage.enLike)
                     "EasyTier download or verification failed." else "EasyTier 插件下载或校验失败，请检查网络。"
                 _ui.update { it.copy(easyTier = it.easyTier.copy(installed = exists, enabled = false, op = EasyTierOp.Idle, error = msg)) }
                 showToast(msg)
@@ -1386,18 +1386,18 @@ class RcViewModel : ViewModel(), NativeCallback {
             try {
                 if (install) {
                     EasyTierPluginInstaller.install(ctx.filesDir)
-                    showToast(if (_ui.value.appLanguage == com.rc.android.model.AppLanguage.En)
+                    showToast(if (_ui.value.appLanguage.enLike)
                         "EasyTier plugin installed" else "EasyTier 插件已安装")
                 } else {
                     check(RcNative.nativeSetEasyTier(""))
                     ctx.getSharedPreferences(SETTINGS_PREFS, Context.MODE_PRIVATE).edit().putBoolean("et_enabled", false).apply()
                     _ui.update { it.copy(easyTier = it.easyTier.copy(enabled = false)) }
                     EasyTierPluginInstaller.uninstall(ctx.filesDir)
-                    showToast(if (_ui.value.appLanguage == com.rc.android.model.AppLanguage.En)
+                    showToast(if (_ui.value.appLanguage.enLike)
                         "EasyTier plugin uninstalled" else "EasyTier 插件已卸载")
                 }
             } catch (e: Exception) {
-                val msg = if (_ui.value.appLanguage == com.rc.android.model.AppLanguage.En)
+                val msg = if (_ui.value.appLanguage.enLike)
                     if (install) "EasyTier download or verification failed." else "EasyTier uninstall failed."
                 else
                     if (install) "EasyTier 插件下载或校验失败，请检查网络。" else "EasyTier 插件卸载失败。"
@@ -2415,13 +2415,13 @@ class RcViewModel : ViewModel(), NativeCallback {
 
     fun saveUnlockCredential(hostId: String, secret: String, isPin: Boolean, auto: Boolean): Boolean {
         val ctx = appContext ?: return false
-        val en = _ui.value.appLanguage == com.rc.android.model.AppLanguage.En
+        val en = _ui.value.appLanguage.enLike
         val ok = UnlockVault.save(ctx, hostId, secret, isPin, auto)
         if (ok) {
             _ui.update { it.copy(unlockVaultMeta = UnlockVault.listMeta(ctx)) }
-            showToast(if (en) "Unlock credential saved securely" else "已加密保存解锁凭据")
+            showToast(if (en) com.rc.android.ui.IdText.tr("Unlock credential saved securely") else "已加密保存解锁凭据")
         } else {
-            showToast(if (en) "Failed to save unlock credential" else "保存解锁凭据失败")
+            showToast(if (en) com.rc.android.ui.IdText.tr("Failed to save unlock credential") else "保存解锁凭据失败")
         }
         return ok
     }
@@ -2435,20 +2435,20 @@ class RcViewModel : ViewModel(), NativeCallback {
 
     fun clearUnlockCredential(hostId: String) {
         val ctx = appContext ?: return
-        val en = _ui.value.appLanguage == com.rc.android.model.AppLanguage.En
+        val en = _ui.value.appLanguage.enLike
         if (UnlockVault.remove(ctx, hostId)) {
             _ui.update { it.copy(unlockVaultMeta = UnlockVault.listMeta(ctx)) }
-            showToast(if (en) "Unlock credential cleared" else "已清除解锁凭据")
+            showToast(if (en) com.rc.android.ui.IdText.tr("Unlock credential cleared") else "已清除解锁凭据")
         }
     }
 
     fun requestManualUnlock() {
         val ctx = appContext ?: return
-        val en = _ui.value.appLanguage == com.rc.android.model.AppLanguage.En
+        val en = _ui.value.appLanguage.enLike
         val devId = _ui.value.activeDevice?.id ?: return
         val entry = UnlockVault.decrypt(ctx, devId)
         if (entry == null) {
-            showToast(if (en) "No unlock credential saved for this device" else "尚未为该设备保存解锁凭据")
+            showToast(if (en) com.rc.android.ui.IdText.tr("No unlock credential saved for this device") else "尚未为该设备保存解锁凭据")
             return
         }
         val (secret, meta) = entry
@@ -3083,13 +3083,13 @@ class RcViewModel : ViewModel(), NativeCallback {
         val msg = if (ok) {
             null
         } else {
-            val en = _ui.value.appLanguage == com.rc.android.model.AppLanguage.En
+            val en = _ui.value.appLanguage.enLike
             when (reason) {
-                2 -> if (en) "Host does not support remote unlock" else "被控端未启用远程解锁"
-                3 -> if (en) "Unlock rate-limited, try again shortly" else "解锁尝试过于频繁，请稍后重试"
-                4 -> if (en) "Lock screen did not respond in time" else "等待锁屏响应超时"
-                5, 6 -> if (en) "Incorrect PIN or password" else "密码或 PIN 不正确，请重试"
-                else -> if (en) "Unlock failed" else "远程解锁失败"
+                2 -> if (en) com.rc.android.ui.IdText.tr("Host does not support remote unlock") else "被控端未启用远程解锁"
+                3 -> if (en) com.rc.android.ui.IdText.tr("Unlock rate-limited, try again shortly") else "解锁尝试过于频繁，请稍后重试"
+                4 -> if (en) com.rc.android.ui.IdText.tr("Lock screen did not respond in time") else "等待锁屏响应超时"
+                5, 6 -> if (en) com.rc.android.ui.IdText.tr("Incorrect PIN or password") else "密码或 PIN 不正确，请重试"
+                else -> if (en) com.rc.android.ui.IdText.tr("Unlock failed") else "远程解锁失败"
             }
         }
         _ui.update {

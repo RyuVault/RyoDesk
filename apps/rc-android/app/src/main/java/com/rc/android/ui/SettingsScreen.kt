@@ -69,6 +69,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -81,6 +82,8 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.PlatformTextStyle
@@ -115,6 +118,7 @@ import com.rc.android.state.firstInvalidEasyTierPeer
 import com.rc.android.state.parseCustomEasyTierPeers
 import com.rc.android.update.UpdatePhase
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 private const val EASYTIER_PLUGIN_REPO_URL = "https://github.com/Peteroooooooo/rc-easytier-plugin"
@@ -178,6 +182,16 @@ fun SettingsScreen(
     val scrollState = rememberScrollState()
     val topBarStuck by remember { derivedStateOf { scrollState.value > 6 } }
     var editingDeviceName by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var wallpaperFailed by remember { mutableStateOf(false) }
+    val wallpaperPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            scope.launch {
+                wallpaperFailed = !RyoDeskHome.pickWallpaper(context, uri)
+            }
+        }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         AmbientWallpaperBackground()
@@ -241,16 +255,40 @@ fun SettingsScreen(
                             onChange = onSetGlassTranslucency,
                         )
                         HairlineDivider(modifier = Modifier.padding(start = 16.dp))
-                        SegmentedSettingRow(
+                        LanguageChoiceRow(
                             title = s.langTitle,
                             options = listOf(
                                 AppLanguage.System to s.langSystem,
                                 AppLanguage.Zh to s.langZh,
                                 AppLanguage.En to s.langEn,
+                                AppLanguage.Id to (if (s.isEn) IdText.tr("Indonesia") else "印尼语"),
                             ),
                             selected = appLanguage,
-                            compact = isCompact,
                             onSelect = onSetAppLanguage,
+                        )
+                        HairlineDivider(modifier = Modifier.padding(start = 16.dp))
+                        WallpaperSettingRow(
+                            failed = wallpaperFailed,
+                            en = s.isEn,
+                            onPick = {
+                                wallpaperFailed = false
+                                wallpaperPicker.launch(arrayOf("image/*"))
+                            },
+                            onReset = {
+                                wallpaperFailed = false
+                                RyoDeskHome.clearWallpaper(context)
+                            },
+                        )
+                        HairlineDivider(modifier = Modifier.padding(start = 16.dp))
+                        SegmentedSettingRow(
+                            title = if (s.isEn) IdText.tr("Clock Format") else "时间格式",
+                            options = listOf(
+                                true to (if (s.isEn) IdText.tr("24-hour") else "24 小时"),
+                                false to (if (s.isEn) IdText.tr("12-hour") else "12 小时"),
+                            ),
+                            selected = RyoDeskHome.clock24h,
+                            compact = isCompact,
+                            onSelect = { RyoDeskHome.setClock24h(context, it) },
                         )
                     }
 
@@ -273,7 +311,7 @@ fun SettingsScreen(
                         )
                     }
 
-                    SettingsSection(if (s.isEn) "Plugins" else "插件") {
+                    SettingsSection(if (s.isEn) IdText.tr("Plugins") else "插件") {
                         EasyTierPluginItem(
                             state = easyTier,
                             onSave = onRoomSave,
@@ -693,7 +731,7 @@ private fun DeviceNameEditDialog(
                         modifier = Modifier.weight(1f),
                     )
                     LiquidSheetButton(
-                        text = if (s.isEn) "Save" else "保存",
+                        text = if (s.isEn) IdText.tr("Save") else "保存",
                         onClick = { onSave(draft.trim()) },
                         primary = true,
                         modifier = Modifier.weight(1f),
@@ -752,7 +790,7 @@ private fun DeviceIdRow(localDeviceId: String) {
                         modifier = Modifier.size(15.dp),
                     )
                     Text(
-                        text = if (s.isEn) "Copied" else "已复制",
+                        text = if (s.isEn) IdText.tr("Copied") else "已复制",
                         color = c.greenText,
                         style = settingsTextStyle(
                             fontSize = 13.5.sp,
@@ -836,6 +874,106 @@ private fun GlassTranslucencyRow(
             },
             modifier = Modifier.fillMaxWidth(),
         )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LanguageChoiceRow(
+    title: String,
+    options: List<Pair<AppLanguage, String>>,
+    selected: AppLanguage,
+    onSelect: (AppLanguage) -> Unit,
+) {
+    val c = RcThemeColors.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            text = title,
+            color = c.label,
+            style = settingsTextStyle(fontSize = 15.sp, fontWeight = FontWeight.Medium),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            options.forEach { (value, label) ->
+                val on = value == selected
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(if (on) c.accent else c.segTrack)
+                        .liquidPress(pressedScale = 0.95f, haptic = !on) {
+                            if (!on) onSelect(value)
+                        }
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = label,
+                        color = if (on) c.onPrimary else c.label,
+                        style = settingsTextStyle(
+                            fontSize = 13.sp,
+                            fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium,
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WallpaperSettingRow(
+    failed: Boolean,
+    en: Boolean,
+    onPick: () -> Unit,
+    onReset: () -> Unit,
+) {
+    val c = RcThemeColors.current
+    val hasPhoto = RyoDeskHome.wallpaperPath != null
+    SettingsRow(
+        title = if (en) IdText.tr("Wallpaper") else "壁纸",
+        subtitle = when {
+            failed -> if (en) IdText.tr("Could not open that image") else "图片无法打开"
+            hasPhoto -> if (en) IdText.tr("Photo appears behind every page") else "照片显示在所有页面背后"
+            else -> if (en) IdText.tr("No photo chosen yet") else "尚未选择照片"
+        },
+        subtitleColor = if (failed) c.redText else c.label2,
+        onClick = onPick,
+    ) {
+        if (hasPhoto) {
+            Box(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(c.segTrack)
+                    .liquidPress(pressedScale = 0.94f, onClick = onReset)
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = if (en) IdText.tr("Reset") else "重置",
+                    color = c.label,
+                    style = settingsTextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.Medium),
+                    maxLines = 1,
+                )
+            }
+        } else {
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                contentDescription = null,
+                tint = c.label2,
+                modifier = Modifier.size(20.dp),
+            )
+        }
     }
 }
 
@@ -1221,7 +1359,7 @@ private fun EasyTierPluginItem(
     }
 
     fun invalidPeerMessage(peer: String): String =
-        if (en) "Invalid peer address: $peer" else "无效节点地址：$peer"
+        if (en) IdText.tr("Invalid peer address: $peer") else "无效节点地址：$peer"
 
     fun buildRoom(): EasyTierRoom {
         val pub = EASYTIER_PUBLIC_PEERS.map { it.url }.filter { it in selectedPublic }
@@ -1238,13 +1376,13 @@ private fun EasyTierPluginItem(
     val isInstalledReady = state.installed && !isUninstalling
 
     val subtitle = when {
-        isInstalling -> if (en) "Installing…" else "安装中…"
-        isUninstalling -> if (en) "Removing…" else "卸载中…"
+        isInstalling -> if (en) IdText.tr("Installing…") else "安装中…"
+        isUninstalling -> if (en) IdText.tr("Removing…") else "卸载中…"
         !state.installed && state.error != null -> state.error
-        !state.installed -> if (en) "Mesh relay" else "跨网直连"
+        !state.installed -> if (en) IdText.tr("Mesh relay") else "跨网直连"
         state.enabled && !state.room?.name.isNullOrBlank() -> state.room?.name.orEmpty()
-        state.enabled -> if (en) "On" else "已开启"
-        else -> if (en) "Off" else "未启用"
+        state.enabled -> if (en) IdText.tr("On") else "已开启"
+        else -> if (en) IdText.tr("Off") else "未启用"
     }
     val subtitleColor = when {
         !state.installed && state.error != null -> c.redText
@@ -1262,17 +1400,17 @@ private fun EasyTierPluginItem(
         trailingControl = {
             when {
                 isInstalling -> LiquidRowPillButton(
-                    text = if (en) "Installing…" else "安装中…",
+                    text = if (en) IdText.tr("Installing…") else "安装中…",
                     enabled = false,
                     onClick = {},
                 )
                 isUninstalling -> LiquidRowPillButton(
-                    text = if (en) "Removing…" else "卸载中…",
+                    text = if (en) IdText.tr("Removing…") else "卸载中…",
                     enabled = false,
                     onClick = {},
                 )
                 !state.installed -> LiquidRowPillButton(
-                    text = if (state.error != null) (if (en) "Retry" else "重试") else (if (en) "Install" else "安装"),
+                    text = if (state.error != null) (if (en) IdText.tr("Retry") else "重试") else (if (en) IdText.tr("Install") else "安装"),
                     style = PillButtonStyle.Primary,
                     onClick = { onInstall(true) },
                 )
@@ -1331,16 +1469,16 @@ private fun EasyTierPluginItem(
         },
     ) {
         PluginInputRow(
-            label = if (en) "Room name" else "房间名",
+            label = if (en) IdText.tr("Room name") else "房间名",
             value = name,
-            placeholder = if (en) "Enter room name" else "输入房间名",
+            placeholder = if (en) IdText.tr("Enter room name") else "输入房间名",
             onValueChange = { name = it; formError = null },
         )
         HairlineDivider(modifier = Modifier.padding(start = 16.dp))
         PluginInputRow(
-            label = if (en) "Password" else "房间密码",
+            label = if (en) IdText.tr("Password") else "房间密码",
             value = secret,
-            placeholder = if (en) "Enter password" else "输入房间密码",
+            placeholder = if (en) IdText.tr("Enter password") else "输入房间密码",
             onValueChange = { secret = it; formError = null },
             isPassword = !showPassword,
             passwordVisible = showPassword,
@@ -1376,7 +1514,7 @@ private fun EasyTierPluginItem(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = if (en) "Advanced Nodes" else "高级节点",
+                text = if (en) IdText.tr("Advanced Nodes") else "高级节点",
                 color = c.label,
                 style = settingsTextStyle(
                     fontSize = 14.5.sp,
@@ -1385,7 +1523,7 @@ private fun EasyTierPluginItem(
                 modifier = Modifier.weight(1f),
             )
             Text(
-                text = if (en) "$totalPeers selected" else "已选 $totalPeers 个",
+                text = if (en) IdText.tr("$totalPeers selected") else "已选 $totalPeers 个",
                 color = c.label2,
                 style = settingsTextStyle(fontSize = 13.sp),
                 maxLines = 1,
@@ -1412,12 +1550,12 @@ private fun EasyTierPluginItem(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 LiquidRowPillButton(
-                    text = if (en) "Scan QR" else "扫码同步",
+                    text = if (en) IdText.tr("Scan QR") else "扫码同步",
                     enabled = !state.busy,
                     onClick = onScan,
                 )
                 LiquidRowPillButton(
-                    text = if (en) "Uninstall" else "卸载",
+                    text = if (en) IdText.tr("Uninstall") else "卸载",
                     style = PillButtonStyle.Danger,
                     enabled = !state.busy,
                     onClick = {
@@ -1436,7 +1574,7 @@ private fun EasyTierPluginItem(
                     exit = fadeOut(tween(300)),
                 ) {
                     Text(
-                        text = if (en) "Saved" else "已保存",
+                        text = if (en) IdText.tr("Saved") else "已保存",
                         color = c.greenText,
                         style = settingsTextStyle(
                             fontSize = 12.sp,
@@ -1445,7 +1583,7 @@ private fun EasyTierPluginItem(
                     )
                 }
                 LiquidRowPillButton(
-                    text = if (en) "Save & Apply" else "保存并应用",
+                    text = if (en) IdText.tr("Save & Apply") else "保存并应用",
                     style = PillButtonStyle.Primary,
                     enabled = !state.busy,
                     onClick = {
@@ -1586,7 +1724,7 @@ private fun EasyTierAdvancedNodesSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = if (en) "Advanced Nodes" else "高级节点",
+                    text = if (en) IdText.tr("Advanced Nodes") else "高级节点",
                     color = c.label,
                     style = settingsTextStyle(
                         fontSize = 18.sp,
@@ -1599,7 +1737,7 @@ private fun EasyTierAdvancedNodesSheet(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = if (en) "Reset" else "恢复默认",
+                        text = if (en) IdText.tr("Reset") else "恢复默认",
                         color = c.accent,
                         style = settingsTextStyle(
                             fontSize = 13.sp,
@@ -1617,7 +1755,7 @@ private fun EasyTierAdvancedNodesSheet(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
-                            contentDescription = if (en) "Close" else "关闭",
+                            contentDescription = if (en) IdText.tr("Close") else "关闭",
                             tint = c.label2,
                             modifier = Modifier.size(15.dp),
                         )
@@ -1627,7 +1765,7 @@ private fun EasyTierAdvancedNodesSheet(
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = if (en) "Public peers" else "公共节点（多选）",
+                    text = if (en) IdText.tr("Public peers") else "公共节点（多选）",
                     color = c.label2,
                     style = settingsTextStyle(fontSize = 12.5.sp, fontWeight = FontWeight.Medium),
                 )
@@ -1745,7 +1883,7 @@ private fun EasyTierAdvancedNodesSheet(
             }
 
             LiquidSheetButton(
-                text = if (en) "Done" else "完成",
+                text = if (en) IdText.tr("Done") else "完成",
                 onClick = onDone,
                 primary = true,
                 modifier = Modifier.fillMaxWidth(),
@@ -1768,13 +1906,13 @@ private fun AutoUnlockPluginItem(
 
     val savedCount = vaultMeta.size
     val subtitle = if (savedCount > 0) {
-        if (en) "$savedCount saved" else "已配置 $savedCount 台"
+        if (en) IdText.tr("$savedCount saved") else "已配置 $savedCount 台"
     } else {
-        if (en) "Not configured" else "未配置"
+        if (en) IdText.tr("Not configured") else "未配置"
     }
 
     PluginExpandableRow(
-        title = if (en) "Auto-Unlock" else "自动解锁",
+        title = if (en) IdText.tr("Auto-Unlock") else "自动解锁",
         subtitle = subtitle,
         subtitleColor = if (savedCount > 0) c.greenText else c.label2,
         expanded = expanded,
@@ -1942,7 +2080,7 @@ private fun AboutRow(
             )
             is UpdatePhase.Downloading -> if (phase.cancelling) {
                 LiquidRowPillButton(
-                    text = if (s.isEn) "Cancelling…" else "取消中…",
+                    text = if (s.isEn) IdText.tr("Cancelling…") else "取消中…",
                     enabled = false,
                     onClick = {},
                 )

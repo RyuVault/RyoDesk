@@ -439,6 +439,9 @@ fun DevicesScreen(
                             d.isOnline && offer != null && !offer.confirm &&
                                 !(offer.count == offer.textCount && d.id in busyFiles)
                         }
+                        item(key = "ryodesk_clock") {
+                            RyoDeskClockCard(modifier = Modifier.padding(bottom = 18.dp))
+                        }
                         if (hasFileDelivery) {
                             item(key = "file_delivery") {
                                 Box(Modifier.padding(bottom = 22.dp)) {
@@ -1307,7 +1310,7 @@ private fun DeviceRow(
                     val kind = when (device.path) {
                         "direct" -> s.statusDirect
                         "relay" -> s.statusRelay
-                        else -> if (s.isEn) "Online" else "在线"
+                        else -> if (s.isEn) IdText.tr("Online") else "在线"
                     }
                     append(kind)
                     if (device.rttMs > 0) {
@@ -1524,7 +1527,7 @@ private fun InlineRenameField(
         ) {
             Icon(
                 imageVector = Icons.Rounded.Close,
-                contentDescription = if (s.isEn) "Cancel rename" else "取消重命名",
+                contentDescription = if (s.isEn) IdText.tr("Cancel rename") else "取消重命名",
                 tint = c.label2,
                 modifier = Modifier.size(14.dp),
             )
@@ -1560,7 +1563,7 @@ private fun DeviceMenuAnchor(
         ) {
             Icon(
                 imageVector = Icons.Rounded.MoreHoriz,
-                contentDescription = if (s.isEn) "Device actions" else "设备操作",
+                contentDescription = if (s.isEn) IdText.tr("Device actions") else "设备操作",
                 tint = c.label2,
                 modifier = Modifier.size(18.dp),
             )
@@ -1626,7 +1629,7 @@ private fun DeviceMenuAnchor(
                     )
                     if (canRemember) {
                         PopoverMenuItem(
-                            label = if (s.isEn) "Remember Computer" else "记住这台电脑",
+                            label = if (s.isEn) IdText.tr("Remember Computer") else "记住这台电脑",
                             icon = Icons.Rounded.Check,
                             onClick = {
                                 onExpandedChange(false)
@@ -1636,7 +1639,7 @@ private fun DeviceMenuAnchor(
                     }
                     if (device.ask == "out") {
                         PopoverMenuItem(
-                            label = if (s.isEn) "Cancel Request" else "取消记住请求",
+                            label = if (s.isEn) IdText.tr("Cancel Request") else "取消记住请求",
                             icon = Icons.Rounded.Close,
                             onClick = {
                                 onExpandedChange(false)

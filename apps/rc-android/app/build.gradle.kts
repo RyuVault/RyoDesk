@@ -73,7 +73,7 @@ android {
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
-        resourceConfigurations += listOf("zh", "en")
+        resourceConfigurations += listOf("zh", "en", "in")
     }
 
     signingConfigs {

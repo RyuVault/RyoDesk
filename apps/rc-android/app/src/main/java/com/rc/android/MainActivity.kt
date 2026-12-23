@@ -87,6 +87,7 @@ import com.rc.android.model.ThemeMode
 import com.rc.android.model.backLeavesAtOnce
 import com.rc.android.state.RcViewModel
 import com.rc.android.ui.CreateVirtualDisplayOverlay
+import com.rc.android.ui.RyoDeskHome
 import com.rc.android.ui.DevicesScreen
 import com.rc.android.ui.FileReceiveConsent
 import com.rc.android.ui.FileShareTarget
@@ -154,7 +155,9 @@ class MainActivity : ComponentActivity() {
         }
 
         window.setBackgroundDrawable(null)
+        RyoDeskHome.init(applicationContext)
         setContent {
+            LaunchedEffect(Unit) { RyoDeskHome.loadWallpaper(applicationContext) }
             val state by vm.ui.collectAsState()
             // Passed down as State and read only where shown, so 4 Hz updates skip this tree.
             val liveStats = vm.liveStats.collectAsState()
@@ -179,13 +182,13 @@ class MainActivity : ComponentActivity() {
             pendingRoom?.let { room ->
                 androidx.compose.material3.AlertDialog(
                     onDismissRequest = { pendingRoom = null },
-                    title = { Text(if (strings.isEn) "Import EasyTier room?" else "导入 EasyTier 房间？") },
+                    title = { Text(if (strings.isEn) com.rc.android.ui.IdText.tr("Import EasyTier room?") else "导入 EasyTier 房间？") },
                     text = { Text(room.name + "\n" + room.peers.joinToString("\n")) },
                     confirmButton = { androidx.compose.material3.TextButton(onClick = {
-                        if (!vm.saveRoom(room, state.easyTier.enabled)) vm.showToast(if (strings.isEn) "Invalid room" else "房间配置无效")
+                        if (!vm.saveRoom(room, state.easyTier.enabled)) vm.showToast(if (strings.isEn) com.rc.android.ui.IdText.tr("Invalid room") else "房间配置无效")
                         pendingRoom = null
-                    }) { Text(if (strings.isEn) "Import" else "导入") } },
-                    dismissButton = { androidx.compose.material3.TextButton(onClick = { pendingRoom = null }) { Text(if (strings.isEn) "Cancel" else "取消") } },
+                    }) { Text(if (strings.isEn) com.rc.android.ui.IdText.tr("Import") else "导入") } },
+                    dismissButton = { androidx.compose.material3.TextButton(onClick = { pendingRoom = null }) { Text(if (strings.isEn) com.rc.android.ui.IdText.tr("Cancel") else "取消") } },
                 )
             }
             LaunchedEffect(Unit) {
@@ -566,7 +569,7 @@ class MainActivity : ComponentActivity() {
                                             qrScannerOpen = false
                                             if (code.startsWith("rcet1:")) {
                                                 pendingRoom = vm.decodeRoom(code)
-                                                if (pendingRoom == null) vm.showToast(if (strings.isEn) "Invalid room code" else "房间码无效")
+                                                if (pendingRoom == null) vm.showToast(if (strings.isEn) com.rc.android.ui.IdText.tr("Invalid room code") else "房间码无效")
                                             } else vm.pasteCode(code, showToastResult = true)
                                         },
                                         onSwitchToPaste = {
@@ -1016,7 +1019,7 @@ class MainActivity : ComponentActivity() {
                     val strings = resolveRcStrings(vm.ui.value.appLanguage)
                     gameMouse.start {
                         vm.showToast(
-                            if (strings.isEn) "Mouse capture unavailable in this window; switch to fullscreen and retry"
+                            if (strings.isEn) com.rc.android.ui.IdText.tr("Mouse capture unavailable in this window; switch to fullscreen and retry")
                             else "当前窗口未获鼠标捕获，请切回全屏重试",
                         )
                     }

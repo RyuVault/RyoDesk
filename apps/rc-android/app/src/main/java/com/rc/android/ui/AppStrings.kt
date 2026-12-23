@@ -277,88 +277,88 @@ data class RcStrings(
     val incomingAskTitleFmt: String,
     val incomingAskSubtitle: String,
 ) {
-    val hevcRetryConnection get() = if (isEn) "HEVC decoding is unavailable. Try reconnecting." else "HEVC 解码不可用，请重试连接"
+    val hevcRetryConnection get() = if (isEn) IdText.tr("HEVC decoding is unavailable. Try reconnecting.") else "HEVC 解码不可用，请重试连接"
 
     // Privacy Mode
-    val privacyModeLabel get() = if (isEn) "Privacy Mode" else "隐私方式"
-    val privacyModeSwitchHint get() = if (isEn) "Turn off to switch" else "关闭隐私屏后可切换"
-    val privacyModeOverlay get() = if (isEn) "Black Overlay" else "黑屏遮罩"
-    val privacyModePhysical get() = if (isEn) "Physical Off" else "物理熄屏"
-    val privacyModeOverlayDesc get() = if (isEn) "Covers screen in black & hides cursor; keeps display layout, best compatibility" else "叠加黑幕并隐藏光标，不改显示器布局，兼容性最好"
-    val privacyModePhysicalDesc get() = if (isEn) "Switches to virtual display & disconnects physical monitors; falls back to overlay if unavailable" else "切到虚拟屏并断开本地物理屏，不可用时自动回退遮罩"
+    val privacyModeLabel get() = if (isEn) IdText.tr("Privacy Mode") else "隐私方式"
+    val privacyModeSwitchHint get() = if (isEn) IdText.tr("Turn off to switch") else "关闭隐私屏后可切换"
+    val privacyModeOverlay get() = if (isEn) IdText.tr("Black Overlay") else "黑屏遮罩"
+    val privacyModePhysical get() = if (isEn) IdText.tr("Physical Off") else "物理熄屏"
+    val privacyModeOverlayDesc get() = if (isEn) IdText.tr("Covers screen in black & hides cursor; keeps display layout, best compatibility") else "叠加黑幕并隐藏光标，不改显示器布局，兼容性最好"
+    val privacyModePhysicalDesc get() = if (isEn) IdText.tr("Switches to virtual display & disconnects physical monitors; falls back to overlay if unavailable") else "切到虚拟屏并断开本地物理屏，不可用时自动回退遮罩"
 
     // Touch & Feedback Matrix
-    val secTouchFeedback get() = if (isEn) "Touch & Feedback" else "触控与反馈"
-    val fbColMode get() = if (isEn) "Mode" else "操作方式"
-    val fbColRipple get() = if (isEn) "Ripple" else "波纹"
-    val fbColHoldRing get() = if (isEn) "Hold Ring" else "长按圈"
-    val fbColHaptic get() = if (isEn) "Haptic" else "震动"
-    val fbRowTrackpad get() = if (isEn) "Trackpad" else "触控板"
-    val fbRowDirect get() = if (isEn) "Direct Touch" else "模拟直触"
-    val fbRowNative get() = if (isEn) "Native Touch" else "原生多点"
-    val fbRowKeysWheel get() = if (isEn) "Keys & Wheel" else "键盘与滚轮"
-    val fbRowUi get() = if (isEn) "UI Controls" else "界面按钮"
-    val fbToggleOn get() = if (isEn) "On" else "开"
-    val fbToggleOff get() = if (isEn) "Off" else "关"
-    val fbHapticOff get() = if (isEn) "Off" else "无"
-    val fbHapticLight get() = if (isEn) "Light" else "轻"
-    val fbHapticMedium get() = if (isEn) "Med" else "中"
-    val fbHapticStrong get() = if (isEn) "Strong" else "强"
-    val fbNativeNote get() = if (isEn) "Native multi-touch circles are drawn by Windows and are not controlled here." else "原生多点触控的画面圆圈由 Windows 系统绘制，不受此处控制"
-    val fbHoldCueWarning get() = if (isEn) "Long-press right-click currently has no visual or haptic cue." else "长按右键当前无视觉和震动提示"
-    val fbResetDefault get() = if (isEn) "Reset" else "恢复默认"
-    val fbNavSubtitle get() = if (isEn) "Ripple · hold ring · haptic strength" else "波纹 · 长按圈 · 震动强度"
-    val fbScrollWheelTitle get() = if (isEn) "Floating Scroll Wheel" else "悬浮滚轮"
-    val fbScrollWheelSubtitle get() = if (isEn) "Bottom-right one-handed scroll wheel" else "右下角单手滚动轮盘"
-    val fbPanWheelTitle get() = if (isEn) "Zoom Pan Wheel" else "缩放平移轮盘"
-    val fbPanWheelSubtitle get() = if (isEn) "Bottom-left pan joystick when zoomed in Trackpad mode" else "触控板放大时显示左下角平移摇杆"
-    val fbThreeFingerAutoImeTitle get() = if (isEn) "3/4-Finger Tap System Keyboard" else "三指 / 四指轻点弹出系统键盘"
-    val fbThreeFingerAutoImeSubtitle get() = if (isEn) "Also open system keyboard in Direct & Trackpad modes (4-finger avoids system screenshot; off: toolbar only)" else "直触与触控板模式下同步弹出系统键盘，支持四指避开系统截屏（关闭仅展开工具栏）"
-    val fbTapTextAutoImeTitle get() = if (isEn) "Auto-Open Keyboard on Text Tap" else "点击输入框自动弹出系统键盘"
-    val fbTapTextAutoImeSubtitle get() = if (isEn) "Open the system keyboard automatically when tapping a remote text field (off by default)" else "点击远程文本输入区域时自动弹出系统键盘（默认关闭）"
+    val secTouchFeedback get() = if (isEn) IdText.tr("Touch & Feedback") else "触控与反馈"
+    val fbColMode get() = if (isEn) IdText.tr("Mode") else "操作方式"
+    val fbColRipple get() = if (isEn) IdText.tr("Ripple") else "波纹"
+    val fbColHoldRing get() = if (isEn) IdText.tr("Hold Ring") else "长按圈"
+    val fbColHaptic get() = if (isEn) IdText.tr("Haptic") else "震动"
+    val fbRowTrackpad get() = if (isEn) IdText.tr("Trackpad") else "触控板"
+    val fbRowDirect get() = if (isEn) IdText.tr("Direct Touch") else "模拟直触"
+    val fbRowNative get() = if (isEn) IdText.tr("Native Touch") else "原生多点"
+    val fbRowKeysWheel get() = if (isEn) IdText.tr("Keys & Wheel") else "键盘与滚轮"
+    val fbRowUi get() = if (isEn) IdText.tr("UI Controls") else "界面按钮"
+    val fbToggleOn get() = if (isEn) IdText.tr("On") else "开"
+    val fbToggleOff get() = if (isEn) IdText.tr("Off") else "关"
+    val fbHapticOff get() = if (isEn) IdText.tr("Off") else "无"
+    val fbHapticLight get() = if (isEn) IdText.tr("Light") else "轻"
+    val fbHapticMedium get() = if (isEn) IdText.tr("Med") else "中"
+    val fbHapticStrong get() = if (isEn) IdText.tr("Strong") else "强"
+    val fbNativeNote get() = if (isEn) IdText.tr("Native multi-touch circles are drawn by Windows and are not controlled here.") else "原生多点触控的画面圆圈由 Windows 系统绘制，不受此处控制"
+    val fbHoldCueWarning get() = if (isEn) IdText.tr("Long-press right-click currently has no visual or haptic cue.") else "长按右键当前无视觉和震动提示"
+    val fbResetDefault get() = if (isEn) IdText.tr("Reset") else "恢复默认"
+    val fbNavSubtitle get() = if (isEn) IdText.tr("Ripple · hold ring · haptic strength") else "波纹 · 长按圈 · 震动强度"
+    val fbScrollWheelTitle get() = if (isEn) IdText.tr("Floating Scroll Wheel") else "悬浮滚轮"
+    val fbScrollWheelSubtitle get() = if (isEn) IdText.tr("Bottom-right one-handed scroll wheel") else "右下角单手滚动轮盘"
+    val fbPanWheelTitle get() = if (isEn) IdText.tr("Zoom Pan Wheel") else "缩放平移轮盘"
+    val fbPanWheelSubtitle get() = if (isEn) IdText.tr("Bottom-left pan joystick when zoomed in Trackpad mode") else "触控板放大时显示左下角平移摇杆"
+    val fbThreeFingerAutoImeTitle get() = if (isEn) IdText.tr("3/4-Finger Tap System Keyboard") else "三指 / 四指轻点弹出系统键盘"
+    val fbThreeFingerAutoImeSubtitle get() = if (isEn) IdText.tr("Also open system keyboard in Direct & Trackpad modes (4-finger avoids system screenshot; off: toolbar only)") else "直触与触控板模式下同步弹出系统键盘，支持四指避开系统截屏（关闭仅展开工具栏）"
+    val fbTapTextAutoImeTitle get() = if (isEn) IdText.tr("Auto-Open Keyboard on Text Tap") else "点击输入框自动弹出系统键盘"
+    val fbTapTextAutoImeSubtitle get() = if (isEn) IdText.tr("Open the system keyboard automatically when tapping a remote text field (off by default)") else "点击远程文本输入区域时自动弹出系统键盘（默认关闭）"
 
     // File transfer
-    fun fileSendTo(count: Int) = if (isEn) "Send to a computer ($count)" else "发送 $count 项到电脑"
-    val fileOffline get() = if (isEn) "No online computers found yet" else "暂未发现在线电脑"
-    val fileRefresh get() = if (isEn) "Refresh" else "刷新"
-    val fileSend get() = if (isEn) "Files" else "文件"
-    val textTile get() = if (isEn) "Text" else "文字"
-    val textSend get() = if (isEn) "Send" else "发送"
-    fun textSendTo(name: String) = if (isEn) "Send text to $name" else "发文字给 $name"
-    val textChooseTarget get() = if (isEn) "Send text to a computer" else "发送文字到电脑"
-    val textInvalid get() = if (isEn) "Enter valid text up to 64 KiB" else "请输入有效文字，最多 64 KiB"
-    val textOpenLink get() = if (isEn) "Open link" else "打开链接"
-    val textReceived get() = if (isEn) "Incoming text" else "收到文字"
-    fun textFrom(name: String) = if (isEn) "Text from $name" else "$name 发来文字"
-    val textInputPlaceholder get() = if (isEn) "Enter text or link to send" else "输入要发送的文字或链接"
-    val textTapToPreview get() = if (isEn) "Tap to preview" else "点按查看全文"
-    val textPreviewTitle get() = if (isEn) "Received text" else "收到的文字"
-    val textActionFailed get() = if (isEn) "Action failed. Try again." else "操作失败，请重试"
-    val textReceiptFailed get() = if (isEn) "Could not send receipt" else "未能确认收件"
-    val fileIncomingSection get() = if (isEn) "Transfers" else "收发记录"
-    val fileConfirmCountdown get() = if (isEn) "Expires in 30s" else "30 秒后自动取消"
-    val fileChooseDeviceHint get() = if (isEn) "Choose an online computer" else "选择一台在线电脑"
-    val fileRunning get() = if (isEn) "Transferring" else "传输中"
-    val fileComplete get() = if (isEn) "Completed" else "已完成"
-    fun fileOpenFailed(reason: String?) = if (isEn) "Cannot open: $reason" else "无法打开：$reason"
-    val fileNoViewer get() = if (isEn) "No app can open this item. Find it in Files." else "没有应用可打开此项，请在系统文件管理器中查看"
-    val fileOpen get() = if (isEn) "Open" else "打开"
-    val fileNoItems get() = if (isEn) "Nothing to send" else "没有可发送的内容"
-    val fileUnreadable get() = if (isEn) "Cannot read selected files" else "无法读取所选文件"
-    fun fileSkipped(count: Int) = if (isEn) "Skipped: $count unreadable" else "跳过 $count 个无法读取的文件"
-    val fileCacheError get() = if (isEn) "Cannot create a temporary folder" else "无法创建缓存目录"
-    val fileStartError get() = if (isEn) "Could not start the transfer" else "未能启动文件传输"
-    val fileFailed get() = if (isEn) "Transfer failed" else "传输失败"
+    fun fileSendTo(count: Int) = if (isEn) IdText.tr("Send to a computer ($count)") else "发送 $count 项到电脑"
+    val fileOffline get() = if (isEn) IdText.tr("No online computers found yet") else "暂未发现在线电脑"
+    val fileRefresh get() = if (isEn) IdText.tr("Refresh") else "刷新"
+    val fileSend get() = if (isEn) IdText.tr("Files") else "文件"
+    val textTile get() = if (isEn) IdText.tr("Text") else "文字"
+    val textSend get() = if (isEn) IdText.tr("Send") else "发送"
+    fun textSendTo(name: String) = if (isEn) IdText.tr("Send text to $name") else "发文字给 $name"
+    val textChooseTarget get() = if (isEn) IdText.tr("Send text to a computer") else "发送文字到电脑"
+    val textInvalid get() = if (isEn) IdText.tr("Enter valid text up to 64 KiB") else "请输入有效文字，最多 64 KiB"
+    val textOpenLink get() = if (isEn) IdText.tr("Open link") else "打开链接"
+    val textReceived get() = if (isEn) IdText.tr("Incoming text") else "收到文字"
+    fun textFrom(name: String) = if (isEn) IdText.tr("Text from $name") else "$name 发来文字"
+    val textInputPlaceholder get() = if (isEn) IdText.tr("Enter text or link to send") else "输入要发送的文字或链接"
+    val textTapToPreview get() = if (isEn) IdText.tr("Tap to preview") else "点按查看全文"
+    val textPreviewTitle get() = if (isEn) IdText.tr("Received text") else "收到的文字"
+    val textActionFailed get() = if (isEn) IdText.tr("Action failed. Try again.") else "操作失败，请重试"
+    val textReceiptFailed get() = if (isEn) IdText.tr("Could not send receipt") else "未能确认收件"
+    val fileIncomingSection get() = if (isEn) IdText.tr("Transfers") else "收发记录"
+    val fileConfirmCountdown get() = if (isEn) IdText.tr("Expires in 30s") else "30 秒后自动取消"
+    val fileChooseDeviceHint get() = if (isEn) IdText.tr("Choose an online computer") else "选择一台在线电脑"
+    val fileRunning get() = if (isEn) IdText.tr("Transferring") else "传输中"
+    val fileComplete get() = if (isEn) IdText.tr("Completed") else "已完成"
+    fun fileOpenFailed(reason: String?) = if (isEn) IdText.tr("Cannot open: $reason") else "无法打开：$reason"
+    val fileNoViewer get() = if (isEn) IdText.tr("No app can open this item. Find it in Files.") else "没有应用可打开此项，请在系统文件管理器中查看"
+    val fileOpen get() = if (isEn) IdText.tr("Open") else "打开"
+    val fileNoItems get() = if (isEn) IdText.tr("Nothing to send") else "没有可发送的内容"
+    val fileUnreadable get() = if (isEn) IdText.tr("Cannot read selected files") else "无法读取所选文件"
+    fun fileSkipped(count: Int) = if (isEn) IdText.tr("Skipped: $count unreadable") else "跳过 $count 个无法读取的文件"
+    val fileCacheError get() = if (isEn) IdText.tr("Cannot create a temporary folder") else "无法创建缓存目录"
+    val fileStartError get() = if (isEn) IdText.tr("Could not start the transfer") else "未能启动文件传输"
+    val fileFailed get() = if (isEn) IdText.tr("Transfer failed") else "传输失败"
     fun fileTransferError(reason: String?) =
-        if (reason.isNullOrBlank()) fileFailed else if (isEn) "$fileFailed: $reason" else "$fileFailed：$reason"
-    fun fileSaveError(reason: String?) = if (isEn) "Save failed: $reason" else "保存失败：$reason"
-    val fileSending get() = if (isEn) "Transferring" else "正在传输"
-    val fileNotification get() = if (isEn) "Transfer in progress" else "传输中"
-    val fileTargetOffline get() = if (isEn) "This computer is offline. Turn it on before sending." else "目标电脑未在线，请开机后再发"
-    val fileTargetNotConnected get() = if (isEn) "Not connected to this computer yet. Try again." else "当前未连上目标电脑，请稍后重试"
+        if (reason.isNullOrBlank()) fileFailed else if (isEn) IdText.tr("$fileFailed: $reason") else "$fileFailed：$reason"
+    fun fileSaveError(reason: String?) = if (isEn) IdText.tr("Save failed: $reason") else "保存失败：$reason"
+    val fileSending get() = if (isEn) IdText.tr("Transferring") else "正在传输"
+    val fileNotification get() = if (isEn) IdText.tr("Transfer in progress") else "传输中"
+    val fileTargetOffline get() = if (isEn) IdText.tr("This computer is offline. Turn it on before sending.") else "目标电脑未在线，请开机后再发"
+    val fileTargetNotConnected get() = if (isEn) IdText.tr("Not connected to this computer yet. Try again.") else "当前未连上目标电脑，请稍后重试"
     fun fileTargetUnavailable(status: String) = if (status == "offline") fileTargetOffline else fileTargetNotConnected
-    val pasteEmptyError get() = if (isEn) "Please paste a connection code or relay code first" else "请先粘贴连接码或自建中转码"
-    val pasteParseError get() = if (isEn) "Failed to parse code" else "解析失败"
+    val pasteEmptyError get() = if (isEn) IdText.tr("Please paste a connection code or relay code first") else "请先粘贴连接码或自建中转码"
+    val pasteParseError get() = if (isEn) IdText.tr("Failed to parse code") else "解析失败"
     fun localizeNativeMessage(raw: String): String {
         if (!isEn) return raw
         return when {
@@ -377,16 +377,16 @@ data class RcStrings(
             else -> raw
         }
     }
-    val fileReceiveTitle get() = if (isEn) "Accept these files?" else "接收这些文件？"
-    val fileReceive get() = if (isEn) "Receive" else "接收"
-    val fileInstall get() = if (isEn) "Install" else "安装"
+    val fileReceiveTitle get() = if (isEn) IdText.tr("Accept these files?") else "接收这些文件？"
+    val fileReceive get() = if (isEn) IdText.tr("Receive") else "接收"
+    val fileInstall get() = if (isEn) IdText.tr("Install") else "安装"
     fun filePendingSummary(name: String, count: Int, size: String) =
-        if (isEn) "$name · $count to receive · $size" else "$name · 待收 $count 项 · $size"
-    fun fileReceived(name: String) = if (isEn) "Received: $name" else "已接收：$name"
+        if (isEn) IdText.tr("$name · $count to receive · $size") else "$name · 待收 $count 项 · $size"
+    fun fileReceived(name: String) = if (isEn) IdText.tr("Received: $name") else "已接收：$name"
 
-    fun countDevices(n: Int): String = if (isEn) "$n" else "$n $unitDevices"
+    fun countDevices(n: Int): String = if (isEn) IdText.tr("$n") else "$n $unitDevices"
     fun incomingAskTitle(name: String): String =
-        if (isEn) "\"$name\" wants to remember this device" else "「$name」想记住这台手机"
+        if (isEn) IdText.tr("\"$name\" wants to remember this device") else "「$name」想记住这台手机"
     fun monitorTitle(monitors: List<MonitorInfo>, position: Int): String {
         val cur = monitors[position]
         return if (cur.isVirtual) {
@@ -408,22 +408,22 @@ data class RcStrings(
         get() = if (isEn) EnKbmStrings else ZhKbmStrings
 }
 
-internal val KbmStrings.redo get() = if (isEn) "Redo" else "重做"
+internal val KbmStrings.redo get() = if (isEn) IdText.tr("Redo") else "重做"
 internal val KbmStrings.discardOtherLayout get() =
-    if (isEn) "Discard unsaved changes to the other orientation? Rotate back to keep editing it."
+    if (isEn) IdText.tr("Discard unsaved changes to the other orientation? Rotate back to keep editing it.")
     else "放弃另一屏幕方向的布局改动？旋转回去可继续编辑。"
 
 internal fun KbmStrings.shareError(code: KbmImportErrorCode?): String = when (code) {
     KbmImportErrorCode.TOO_LARGE ->
-        if (isEn) "Share code exceeds ${KBM_MAX_SHARE_BYTES / 1024} KiB" else "分享码超过 ${KBM_MAX_SHARE_BYTES / 1024} KiB"
-    KbmImportErrorCode.INVALID_JSON -> if (isEn) "Invalid or incomplete JSON" else "分享码不完整或 JSON 格式有误"
-    KbmImportErrorCode.UNSUPPORTED_VERSION -> if (isEn) "Unsupported share code version" else "不支持此版本的分享码"
-    KbmImportErrorCode.INVALID_SCHEMA -> if (isEn) "Invalid profile format" else "方案格式有误"
+        if (isEn) IdText.tr("Share code exceeds ${KBM_MAX_SHARE_BYTES / 1024} KiB") else "分享码超过 ${KBM_MAX_SHARE_BYTES / 1024} KiB"
+    KbmImportErrorCode.INVALID_JSON -> if (isEn) IdText.tr("Invalid or incomplete JSON") else "分享码不完整或 JSON 格式有误"
+    KbmImportErrorCode.UNSUPPORTED_VERSION -> if (isEn) IdText.tr("Unsupported share code version") else "不支持此版本的分享码"
+    KbmImportErrorCode.INVALID_SCHEMA -> if (isEn) IdText.tr("Invalid profile format") else "方案格式有误"
     KbmImportErrorCode.TOO_MANY_CONTROLS ->
-        if (isEn) "Limit: $KBM_MAX_CONTROLS controls per layout" else "每个布局最多允许 $KBM_MAX_CONTROLS 个控件"
-    KbmImportErrorCode.INVALID_KEY_BINDING -> if (isEn) "Invalid key binding" else "按键绑定无效"
-    KbmImportErrorCode.INVALID_NUMBER -> if (isEn) "Invalid numeric value" else "方案中包含无效数值"
-    null -> if (isEn) "Could not copy the share code. Try again." else "无法复制分享码，请重试"
+        if (isEn) IdText.tr("Limit: $KBM_MAX_CONTROLS controls per layout") else "每个布局最多允许 $KBM_MAX_CONTROLS 个控件"
+    KbmImportErrorCode.INVALID_KEY_BINDING -> if (isEn) IdText.tr("Invalid key binding") else "按键绑定无效"
+    KbmImportErrorCode.INVALID_NUMBER -> if (isEn) IdText.tr("Invalid numeric value") else "方案中包含无效数值"
+    null -> if (isEn) IdText.tr("Could not copy the share code. Try again.") else "无法复制分享码，请重试"
 }
 
 val ZhKbmStrings = KbmStrings(
@@ -1141,12 +1141,23 @@ object RcL10n {
         @Composable get() = LocalRcStrings.current
 }
 
-fun resolveRcStrings(lang: AppLanguage): RcStrings = when (lang) {
-    AppLanguage.Zh -> ZhRcStrings
-    AppLanguage.En -> EnRcStrings
-    AppLanguage.System -> if (Locale.getDefault().language.startsWith("zh", ignoreCase = true)) {
-        ZhRcStrings
-    } else {
-        EnRcStrings
+fun resolveRcStrings(lang: AppLanguage): RcStrings {
+    val strings = when (lang) {
+        AppLanguage.Zh -> ZhRcStrings
+        AppLanguage.En -> EnRcStrings
+        AppLanguage.Id -> IdRcStrings
+        AppLanguage.System -> when {
+            Locale.getDefault().language.startsWith("zh", ignoreCase = true) -> ZhRcStrings
+            isIndonesianLocale() -> IdRcStrings
+            else -> EnRcStrings
+        }
     }
+    // Derived getters call IdText.tr(); only the Indonesian table translates them.
+    IdText.active = strings === IdRcStrings
+    return strings
+}
+
+private fun isIndonesianLocale(): Boolean {
+    val lang = Locale.getDefault().language
+    return lang.equals("in", ignoreCase = true) || lang.equals("id", ignoreCase = true)
 }

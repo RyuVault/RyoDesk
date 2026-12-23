@@ -27,6 +27,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import kotlin.math.roundToInt
 
 @Immutable
 data class RcColorPalette(
@@ -216,6 +219,22 @@ fun AmbientWallpaperBackground(modifier: Modifier = Modifier) {
         val w = size.width
         val h = size.height
         if (w <= 0f || h <= 0f) return@Canvas
+        val photo = RyoDeskHome.wallpaper
+        if (photo != null) {
+            // Center-crop the user's photo to fill the page, then lay a scrim so
+            // labels and glass cards keep their contrast on busy or bright shots.
+            val scale = maxOf(w / photo.width, h / photo.height)
+            val dw = (photo.width * scale).roundToInt()
+            val dh = (photo.height * scale).roundToInt()
+            drawImage(
+                image = photo,
+                srcOffset = IntOffset.Zero,
+                srcSize = IntSize(photo.width, photo.height),
+                dstOffset = IntOffset(((w - dw) / 2f).toInt(), ((h - dh) / 2f).toInt()),
+            )
+            drawRect(color = if (c.isDark) Color(0xA6000000) else Color(0xA6FFFFFF))
+            return@Canvas
+        }
         val diag = maxOf(w, h)
         if (c.isDark) {
             drawRect(

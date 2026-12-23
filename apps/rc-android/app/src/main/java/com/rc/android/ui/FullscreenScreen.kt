@@ -724,7 +724,7 @@ fun FullscreenScreen(
                 pendingManualMouseCapture = false
                 gameMouse?.start {
                     onShowToast(
-                        if (s.isEn) "Mouse capture unavailable in this window; switch to fullscreen and retry"
+                        if (s.isEn) IdText.tr("Mouse capture unavailable in this window; switch to fullscreen and retry")
                         else "当前窗口未获鼠标捕获，请切回全屏重试"
                     )
                 }
@@ -739,7 +739,7 @@ fun FullscreenScreen(
         if (gameMouse?.granted == true && !gameMouseNoticeShown) {
             gameMouseNoticeShown = true
             onShowToast(
-                if (s.isEn) "Game mouse active · Hold Esc 1s to release"
+                if (s.isEn) IdText.tr("Game mouse active · Hold Esc 1s to release")
                 else "游戏视角已开启 · 长按 Esc 1 秒释放鼠标",
             )
         }
@@ -1909,7 +1909,7 @@ fun FullscreenScreen(
                     )
                 }
             } else if (lockOverlayVisible) {
-                val en = state.appLanguage == com.rc.android.model.AppLanguage.En
+                val en = state.appLanguage.enLike
                 val hasSaved = state.activeDevice?.id?.let { state.unlockVaultMeta.containsKey(it) } == true
                 var typedSecret by remember(state.remoteLocked) { mutableStateOf("") }
                 var saveSecret by remember(state.remoteLocked) { mutableStateOf(false) }
@@ -1938,7 +1938,7 @@ fun FullscreenScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             Text(
-                                text = if (en) "Remote device is locked" else "远程设备已锁屏",
+                                text = if (en) IdText.tr("Remote device is locked") else "远程设备已锁屏",
                                 color = Color.White,
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -1949,7 +1949,7 @@ fun FullscreenScreen(
                                     enabled = !state.unlockBusy,
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
-                                    Text(if (en) "One-click unlock (saved)" else "一键解锁（已存密码）")
+                                    Text(if (en) IdText.tr("One-click unlock (saved)") else "一键解锁（已存密码）")
                                 }
                             }
                             OutlinedTextField(
@@ -1958,7 +1958,7 @@ fun FullscreenScreen(
                                 singleLine = true,
                                 enabled = !state.unlockBusy,
                                 visualTransformation = PasswordVisualTransformation(),
-                                label = { Text(if (en) "Password" else "输入解锁密码") },
+                                label = { Text(if (en) IdText.tr("Password") else "输入解锁密码") },
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1968,7 +1968,7 @@ fun FullscreenScreen(
                                     enabled = !state.unlockBusy,
                                 )
                                 Text(
-                                    text = if (en) "Remember for one-click unlock" else "记住密码（下次一键解锁）",
+                                    text = if (en) IdText.tr("Remember for one-click unlock") else "记住密码（下次一键解锁）",
                                     color = Color(0xFFD0D5DD),
                                     fontSize = 13.sp,
                                 )
@@ -1986,9 +1986,9 @@ fun FullscreenScreen(
                                 onSubmitUnlockPassword(s, saveSecret)
                             }
                             val submitLabel = if (state.unlockBusy) {
-                                if (en) "Unlocking..." else "正在解锁..."
+                                if (en) IdText.tr("Unlocking...") else "正在解锁..."
                             } else {
-                                if (en) "Unlock" else "解锁"
+                                if (en) IdText.tr("Unlock") else "解锁"
                             }
                             val canSubmit = !state.unlockBusy && typedSecret.isNotEmpty()
                             if (hasSaved) {
@@ -2009,7 +2009,7 @@ fun FullscreenScreen(
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Text(
-                                    text = if (en) "Dismiss (control screen directly)" else "关闭（直接操作画面）",
+                                    text = if (en) IdText.tr("Dismiss (control screen directly)") else "关闭（直接操作画面）",
                                     color = Color(0xFFB8C0CC),
                                 )
                             }
@@ -2374,7 +2374,7 @@ fun FullscreenScreen(
                     val nextOrder = morphOrder + created.id
                     morphOrder = nextOrder
                     morphKeys.saveOrder(context, nextOrder)
-                    onShowToast(if (s.isEn) "Added ${created.labelEn}" else "已添加 ${created.labelEn}")
+                    onShowToast(if (s.isEn) IdText.tr("Added ${created.labelEn}") else "已添加 ${created.labelEn}")
                 },
                 onDeleteCustomMorphKey = { id ->
                     val nextCustom = customMorphKeys.filter { it.id != id }
@@ -2398,7 +2398,7 @@ fun FullscreenScreen(
                     MorphKeyStore.clearWidthPct(context)
                     MorphKeyStore.clearPos(context, capLandscape)
                     morphPosResetTick++
-                    onShowToast(if (s.isEn) "Shortcuts, width & position reset" else "已恢复默认快捷键、宽度与位置")
+                    onShowToast(if (s.isEn) IdText.tr("Shortcuts, width & position reset") else "已恢复默认快捷键、宽度与位置")
                 },
                 onReplayTouchDemo = {
                     onMenuExpandedChange(false)
@@ -2408,7 +2408,7 @@ fun FullscreenScreen(
                     OnboardingStore.resetAll(context)
                     wasReconnect = false
                     onboardingResetTick++
-                    onShowToast(if (s.isEn) "All tutorials reset" else "已重置全部教学提示")
+                    onShowToast(if (s.isEn) IdText.tr("All tutorials reset") else "已重置全部教学提示")
                 },
                 onShowToast = onShowToast,
             )

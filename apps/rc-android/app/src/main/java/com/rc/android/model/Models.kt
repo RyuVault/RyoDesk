@@ -61,12 +61,22 @@ enum class AppLanguage(val prefValue: String) {
     System("system"),
     Zh("zh"),
     En("en"),
+    Id("id"),
     ;
+
+    /** Languages whose RyoDesk copy is Latin-script; unknown locales fall back to English. */
+    val enLike: Boolean
+        get() = when (this) {
+            En, Id -> true
+            Zh -> false
+            System -> !java.util.Locale.getDefault().language.startsWith("zh", ignoreCase = true)
+        }
 
     companion object {
         fun fromPref(raw: String?): AppLanguage = when (raw) {
             "zh" -> Zh
             "en" -> En
+            "id", "in" -> Id
             else -> System
         }
     }
