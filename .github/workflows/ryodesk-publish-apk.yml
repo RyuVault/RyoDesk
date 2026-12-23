@@ -18,8 +18,8 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      APK_RUN_ID: "51316999503"
-      RELEASE_TAG: "v1.3.6-ryodesk.1"
+      APK_RUN_ID: "51351154193"
+      RELEASE_TAG: "v1.3.7-ryodesk.2"
     steps:
       - name: Check release exists
         run: gh release view "$RELEASE_TAG" --json tagName,publishedAt --jq '"\(.tagName) published=\(.publishedAt)"'
