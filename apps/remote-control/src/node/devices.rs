@@ -86,8 +86,8 @@ impl Node {
             // A code issued while the lobby is closed cannot admit a guest.
             if !self.sh.lobby_open(&st) {
                 return Err(anyhow!("{}", crate::i18n::tr(
-                    "请先打开 Remote Control 大厅，再生成连接码",
-                    "Open the Remote Control lobby before generating a connection code",
+                    "请先打开 RyoDesk 大厅，再生成连接码",
+                    "Open the RyoDesk lobby before generating a connection code",
                 )));
             }
             let mut token = [0u8; 8];

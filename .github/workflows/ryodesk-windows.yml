@@ -1,0 +1,53 @@
+name: RyoDesk Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ryodesk
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+
+      - name: Build RyoDesk.exe
+        shell: pwsh
+        env:
+          RC_BUILD_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          cargo build --release --locked -p remote-control
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item target/release/remote-control.exe dist/RyoDesk.exe
+          $hash = (Get-FileHash dist/RyoDesk.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  RyoDesk.exe" | Set-Content dist/RyoDesk.exe.sha256 -Encoding ascii
+          Get-Item dist/RyoDesk.exe | Select-Object Name, Length
+
+      - name: Upload RyoDesk windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ryodesk-windows
+          path: |
+            dist/RyoDesk.exe
+            dist/RyoDesk.exe.sha256
+          if-no-files-found: error
+
+      - name: Publish RyoDesk.exe to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/RyoDesk.exe
+            dist/RyoDesk.exe.sha256

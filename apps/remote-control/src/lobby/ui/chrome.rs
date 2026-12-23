@@ -596,7 +596,7 @@ pub(super) fn chrome_titlebar(ui: &mut egui::Ui) {
         p.text(
             bar.center(),
             Align2::CENTER_CENTER,
-            "Remote Control",
+            "RyoDesk",
             bold(13.0),
             pal().text2,
         );
@@ -620,7 +620,7 @@ pub(super) fn chrome_titlebar(ui: &mut egui::Ui) {
     p.text(
         pos2(bar.left() + 39.0, bar.center().y),
         Align2::LEFT_CENTER,
-        "Remote Control",
+        "RyoDesk",
         FontId::new(12.0, FontFamily::Name(CHROME_LATIN.into())),
         pal().text2,
     );

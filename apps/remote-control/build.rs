@@ -50,6 +50,11 @@ fn main() {
     let mut res = winresource::WindowsResource::new();
     // Id 1: the windows load it by this id (theme::icon).
     res.set_icon_with_id("assets/icon.ico", "1");
+    res.set("ProductName", "RyoDesk");
+    res.set("FileDescription", "RyoDesk Remote Desktop");
+    res.set("OriginalFilename", "RyoDesk.exe");
+    res.set("CompanyName", "RyoDesk (fork of remote-control)");
+    res.set("LegalCopyright", "AGPL-3.0-only; upstream remote-control by Peteroooooooo");
     res.set("ProductVersion", &version);
     res.set("FileVersion", &version);
     res.compile().expect("compiling the icon resource");

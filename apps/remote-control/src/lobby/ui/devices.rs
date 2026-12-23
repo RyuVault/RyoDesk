@@ -1462,7 +1462,7 @@ impl App {
             }
             self.toast(Tone::Ok, tr("已复制当前连接码", "Connection code copied"));
         } else if act_copy_img {
-            let caption = tr("Remote Control · 扫码连接", "Remote Control · Scan to Connect");
+            let caption = tr("RyoDesk · 扫码连接", "RyoDesk · Scan to Connect");
             let img = matrix.to_share_image(caption);
             match crate::clipboard::copy_image(self.hwnd, &img) {
                 Ok(()) => {

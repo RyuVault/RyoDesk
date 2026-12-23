@@ -902,7 +902,7 @@ impl App {
             });
         }
 
-        let title = format!("Remote Control v{}", crate::update::APP_VERSION);
+        let title = format!("RyoDesk v{}", crate::update::APP_VERSION);
         #[cfg(target_os = "linux")]
         {
             let desc = tr(
