@@ -1311,10 +1311,14 @@ impl Engine {
     /// The phone's default network changed (Wi-Fi ⇄ mobile data, VPN on/off,
     /// new addresses). Android gives native code no such signal, so the app
     /// calls this from a `ConnectivityManager` callback.
+    ///
+    /// Foreground switches re-probe the relay paths too: the relay closest on
+    /// Wi-Fi is not always the one that answers on cellular, and the old pick
+    /// would keep the session on a path that now crosses the world.
     pub fn network_changed(&self) {
         self.inner.invalidate_network();
         if !self.inner.is_background() {
-            self.rt.spawn(refresh_network(self.inner.clone(), false));
+            self.rt.spawn(refresh_network(self.inner.clone(), true));
         }
     }
 

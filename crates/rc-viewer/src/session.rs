@@ -984,8 +984,10 @@ fn host_silent(last_heard: tokio::time::Instant, now: tokio::time::Instant, live
     now.duration_since(last_heard) >= silence_limit(live, consent)
 }
 
-/// How long a session is dialed again before it gives up.
-pub const REJOIN_FOR: Duration = Duration::from_secs(45);
+/// How long a session is dialed again before it gives up. 60 s carries a
+/// session through a tunnel, a lift or a carrier handover that drops data for
+/// half a minute without asking the user to tap Connect again.
+pub const REJOIN_FOR: Duration = Duration::from_secs(60);
 
 fn rejoin_timeout() -> &'static str {
     tr("重连超时，连接已断开", "Reconnection timed out. Disconnected.")
@@ -998,7 +1000,11 @@ const RELAY_TRY: Duration = Duration::from_secs(10);
 fn testing_relay() -> bool {
     !rc_net::select::primary().is_empty()
 }
-const REDIAL_LIMIT: Duration = Duration::from_secs(5);
+/// One redial's whole deadline: the primary addresses first, the alternate
+/// route (relay) with what is left. 5 s gave each half 2.5 s, which a handshake
+/// across a 300–500 ms cross-region relay misses when its first packet drops;
+/// 9 s gives each side 4.5 s and still fits several tries in [`REJOIN_FOR`].
+const REDIAL_LIMIT: Duration = Duration::from_secs(9);
 
 /// One outage has a fixed deadline even if intermediate dials briefly connect.
 /// Start a new budget only after the platform confirms a usable connection.
@@ -2557,7 +2563,7 @@ mod tests {
     fn rejoin_backoff_is_short_and_bounded() {
         let now = Instant::now();
         let deadline = now + REJOIN_FOR;
-        assert_eq!(REJOIN_FOR, Duration::from_secs(45));
+        assert_eq!(REJOIN_FOR, Duration::from_secs(60));
         assert!(HOST_SILENT < REJOIN_FOR && RELAY_TRY < REJOIN_FOR);
         for (why, expected) in [
             (Rejoin::Lost, [0, 500, 1000, 2000, 2000, 2000, 2000]),

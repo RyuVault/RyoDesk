@@ -212,6 +212,20 @@ pub fn public_round(home: &[RelayUrl], round: u32) -> bool {
 /// of a normal frame; the frame budget keeps it short the rest of the time.
 pub const SEND_BUFFER: usize = 4 * 1024 * 1024;
 
+/// Incoming datagram queue. quinn's default is 1,250,000 bytes (the stream
+/// window of a 100 ms RTT link): under a second of a 20 Mbit/s cellular stream,
+/// so a handover stall or a congestion-probe burst fills it and the oldest
+/// video datagrams are dropped for FEC to repair. The deque grows with use, so
+/// a quiet link holds nothing; a stall holds its burst.
+pub const RECV_BUFFER: usize = 4 * 1024 * 1024;
+
+/// Handshake PTO is 2x the initial RTT. 150 ms is a LAN figure: on a phone
+/// hopping Wi-Fi and cellular to a cross-region relay the first reply takes
+/// 300–500 ms, so the handshake retransmits before the answer can arrive.
+/// 250 ms covers that; failover speed is set by the dial budgets, not by this,
+/// and the first RTT sample replaces it.
+const INITIAL_RTT: Duration = Duration::from_millis(250);
+
 /// A peer that sends nothing for this long is gone: a host killed or cut
 /// off sends no close, and quinn's default of 30 s left the viewer showing a
 /// frozen picture that long. It also bounds the handshake, and a relay can
@@ -244,10 +258,11 @@ pub fn meet_transport_config() -> QuicTransportConfig {
 fn transport(idle: Duration, keep_alive: Duration) -> QuicTransportConfig {
     iroh::endpoint::set_fast_failover_alpns([ALPN.to_vec()]);
     QuicTransportConfig::builder()
-        .initial_rtt(Duration::from_millis(150))
+        .initial_rtt(INITIAL_RTT)
         .congestion_controller_factory(Arc::new(Bbr3Config::default()))
         .mtu_discovery_config(None)
         .datagram_send_buffer_size(SEND_BUFFER)
+        .datagram_receive_buffer_size(Some(RECV_BUFFER))
         .max_idle_timeout(Some(IdleTimeout::try_from(idle).expect("a few seconds fit")))
         .keep_alive_interval(keep_alive)
         .build()

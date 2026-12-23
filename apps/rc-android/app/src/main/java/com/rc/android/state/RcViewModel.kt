@@ -983,6 +983,11 @@ class RcViewModel : ViewModel(), NativeCallback {
             ) { fullscreen, direct -> fullscreen && direct }
                 .distinctUntilChanged().collect { updateMulticastLock(appCtx) }
         }
+        viewModelScope.launch {
+            ui.map {
+                it.sessionPhase == SessionPhase.Connecting || it.sessionPhase == SessionPhase.Connected
+            }.distinctUntilChanged().collect { appContext?.let(::syncWifiLock) }
+        }
         watchNetwork(appCtx)
         watchSessionService(appCtx)
     }
@@ -1029,6 +1034,7 @@ class RcViewModel : ViewModel(), NativeCallback {
     /** The phone tells the native engine itself when the network changes (netwatch on Android can't). */
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var multicastLock: WifiManager.MulticastLock? = null
+    private var wifiLock: WifiManager.WifiLock? = null
     private var lastNetworkKey: String? = null
     // onResume also scans, but must run nativeOnForeground to resume a retained engine.
     private val launchScan = Runnable { appContext?.let(::triggerScan) }
@@ -1069,6 +1075,38 @@ class RcViewModel : ViewModel(), NativeCallback {
             multicastLock?.takeIf { it.isHeld }?.release()
         } catch (e: RuntimeException) {
             Log.w(TAG, "releaseMulticastLock failed", e)
+        }
+    }
+
+    /** Keeps Wi-Fi out of power save while a session is live and the app is on screen: the
+     * radio's idle window otherwise adds latency and loss to the video. Released as soon as the
+     * app leaves the foreground or the session is no longer connecting/connected. */
+    private fun syncWifiLock(ctx: Context) {
+        val st = ui.value
+        val live = appInForeground && (st.sessionPhase == SessionPhase.Connecting ||
+            st.sessionPhase == SessionPhase.Connected)
+        try {
+            if (!live) {
+                releaseWifiLock()
+                return
+            }
+            val lock = wifiLock ?: run {
+                val wm = ctx.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+                    ?: return
+                wm.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "ryodesk-stream")
+                    .apply { setReferenceCounted(false) }.also { wifiLock = it }
+            }
+            if (!lock.isHeld) lock.acquire()
+        } catch (e: Throwable) {
+            Log.w(TAG, "syncWifiLock failed: ${e.message}")
+        }
+    }
+
+    private fun releaseWifiLock() {
+        try {
+            wifiLock?.takeIf { it.isHeld }?.release()
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "releaseWifiLock failed", e)
         }
     }
 
@@ -1182,6 +1220,7 @@ class RcViewModel : ViewModel(), NativeCallback {
         val appCtx = context.applicationContext
         mainHandler.removeCallbacks(launchScan)
         updateMulticastLock(appCtx)
+        syncWifiLock(appCtx)
         lifecycleExecutor.execute {
             refreshNetwork(appCtx, force = true)
             RcNative.nativeOnForeground()
@@ -1196,6 +1235,7 @@ class RcViewModel : ViewModel(), NativeCallback {
         onGamepadPause()
         releaseVirtualKbm(true)
         releaseMulticastLock()
+        releaseWifiLock()
         audioPlayer.stopAndRelease()
         lifecycleExecutor.execute { RcNative.nativeOnBackground() }
     }
@@ -3220,6 +3260,7 @@ class RcViewModel : ViewModel(), NativeCallback {
         mainHandler.removeCallbacks(privacyTimeout)
         mainHandler.removeCallbacks(launchScan)
         releaseMulticastLock()
+        releaseWifiLock()
         gamepadController?.disconnectAll()
         gamepadController?.stop()
         gamepadController = null

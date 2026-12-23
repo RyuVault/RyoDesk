@@ -560,7 +560,7 @@ pub(super) fn run_connected(
                     tokio::time::sleep(Duration::from_secs(1).min(dl - now)).await;
                     if let Err(e) = route.refresh_from_node().await { log!("refresh route: {e:#}"); continue; }
                     *sh.active_ep.lock().unwrap() = route.lease.clone();
-                    match route.dial(Duration::from_secs(5)).await {
+                    match route.dial(Duration::from_secs(9)).await {
                         net::DialResult::Connected(c) => return Ok(c),
                         net::DialResult::Failed(e) => log!("initial handoff reconnect dial failed: {e:#}"),
                         net::DialResult::TimedOut => log!("initial handoff reconnect dial timed out"),
@@ -862,7 +862,7 @@ pub(super) fn run_connected(
                         return;
                     }
 
-                    let new_conn = match route.dial(Duration::from_secs(5)).await {
+                    let new_conn = match route.dial(Duration::from_secs(9)).await {
                         net::DialResult::Connected(c) => c,
                         net::DialResult::Failed(e) => {
                             log!("reconnect dial failed: {e:#}");
