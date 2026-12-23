@@ -1,0 +1,45 @@
+name: RyoDesk Publish APK
+
+on:
+  push:
+    branches:
+      - ryodesk
+    paths:
+      - ".github/workflows/ryodesk-publish-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish-apk:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      APK_RUN_ID: "51316999503"
+      RELEASE_TAG: "v1.3.6-ryodesk.1"
+    steps:
+      - name: Check release exists
+        run: gh release view "$RELEASE_TAG" --json tagName,publishedAt --jq '"\(.tagName) published=\(.publishedAt)"'
+
+      - name: Download RyoDesk debug APK artifact from Actions
+        run: |
+          set -euo pipefail
+          rm -rf dl dist
+          mkdir -p dl dist
+          gh run download "$APK_RUN_ID" --name ryodesk-android-debug --dir dl
+          APK_SRC="$(find dl -type f -name '*.apk' | head -n 1)"
+          test -n "$APK_SRC"
+          cp "$APK_SRC" dist/RyoDesk.apk
+          (cd dist && sha256sum RyoDesk.apk > RyoDesk.apk.sha256)
+          ls -l dist
+          cat dist/RyoDesk.apk.sha256
+          test "$(stat -c%s dist/RyoDesk.apk)" -gt 1000000
+
+      - name: Upload RyoDesk.apk to release
+        run: gh release upload "$RELEASE_TAG" dist/RyoDesk.apk dist/RyoDesk.apk.sha256 --clobber
+
+      - name: Verify release assets
+        run: gh release view "$RELEASE_TAG" --json assets --jq '.assets[] | "\(.name) size=\(.size) state=\(.state)"'
